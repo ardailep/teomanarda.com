@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Teoman Arda Canbaz</title>
   <meta name="description" content="Teoman Arda Canbaz (d. 2007, Mersin) — heykel, sert malzemeler, yüzey müdahaleleri ve maddesel yoğunluk üzerine çalışan sanatçı.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #1e1e1e;
@@ -25,10 +28,76 @@
     }
     .wrap { max-width: 720px; margin: 0 auto; padding: 0 1.5rem; }
 
-    header.hero {
+    /* Tam ekran kapak */
+    .cover {
+      position: relative;
+      min-height: 100vh;
+      min-height: 100svh;
+      background: #2a2a2a url("assets/Background.png") center / cover no-repeat;
+    }
+    .cover::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.15) 28%, rgba(0,0,0,0) 55%, rgba(30,30,30,0.85) 100%);
+      pointer-events: none;
+    }
+    .topbar {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: flex-start;
+      gap: 1.75rem;
+      padding: 2.25rem 3rem;
+      font-family: "Crimson Pro", Georgia, "Times New Roman", serif;
+      text-shadow: 0 1px 12px rgba(0,0,0,0.45);
+    }
+    .brand {
+      margin: 0;
+      font-size: clamp(2rem, 3.6vw, 2.9rem);
+      font-weight: 400;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .tagline {
+      margin: 0.2rem 0 0;
+      max-width: 22rem;
+      font-size: 0.95rem;
+      font-style: italic;
+      line-height: 1.4;
+      color: rgba(255,255,255,0.9);
+    }
+    .topbar nav {
+      margin-left: auto;
+      margin-top: 0.75rem;
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .topbar nav a {
+      color: var(--fg);
+      text-decoration: none;
+      font-size: 1rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border-bottom: 1px solid transparent;
+      padding-bottom: 1px;
+    }
+    .topbar nav a:hover, .topbar nav a:focus-visible { border-bottom-color: var(--fg); }
+    @media (max-width: 900px) {
+      .topbar { flex-wrap: wrap; padding: 1.5rem; gap: 0.5rem 1.5rem; }
+      .topbar nav { margin: 0.75rem 0 0; width: 100%; justify-content: flex-start; gap: 1.1rem; }
+    }
+    @media (max-width: 520px) { .tagline { display: none; } .topbar nav a { font-size: 0.9rem; } }
+
+    /* Profil */
+    .profile {
       max-width: 1000px;
       margin: 0 auto;
       padding: 4rem 1.5rem 3.5rem;
+      border-top: 0;
       display: grid;
       grid-template-columns: 170px 1fr;
       gap: 2.5rem;
@@ -56,28 +125,17 @@
       object-fit: cover;
       filter: grayscale(100%);
     }
-    header h1 {
+    .profile-name {
       margin: 0;
+      font-family: "Crimson Pro", Georgia, "Times New Roman", serif;
       font-weight: 400;
       font-size: clamp(2rem, 5vw, 2.75rem);
       letter-spacing: 0.01em;
       line-height: 1.2;
-    }
-    .born { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.95rem; }
-    nav { margin: 1.75rem 0 1.5rem; display: flex; gap: 0.75rem; flex-wrap: wrap; }
-    nav a {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.6rem;
       color: var(--fg);
-      text-decoration: none;
-      font-size: 0.95rem;
-      border: 1px solid #8a8a8a;
-      padding: 0.6rem 1.1rem;
-      transition: background 0.15s, color 0.15s;
+      text-transform: none;
     }
-    nav a:hover, nav a:focus-visible { background: var(--fg); color: var(--bg); }
-    nav svg { width: 18px; height: 18px; flex: none; }
+    .born { margin: 0.25rem 0 1.5rem; color: var(--muted); font-size: 0.95rem; }
     .intro { margin: 0; color: #d6d6d6; font-size: 0.98rem; line-height: 1.85; }
     .intro.clamped {
       display: -webkit-box;
@@ -99,7 +157,7 @@
     }
     .more:hover { color: var(--fg); }
     @media (max-width: 640px) {
-      header.hero { grid-template-columns: 1fr; gap: 1.5rem; padding-top: 2.5rem; }
+      .profile { grid-template-columns: 1fr; gap: 1.5rem; padding-top: 2.5rem; }
       .avatar { width: 130px; height: 130px; }
     }
 
@@ -132,28 +190,30 @@
   </style>
 </head>
 <body>
-  <header class="hero">
+  <header class="cover">
+    <div class="topbar">
+      <h1 class="brand">Teoman Arda Canbaz</h1>
+      <p class="tagline">Sert malzemeler, yüzey müdahaleleri ve maddesel yoğunluk üzerine çalışan heykeltıraş.</p>
+      <nav>
+        <a href="#biyografi">Biyografi</a>
+        <a href="#metin">Sanatçı Metni</a>
+        <a href="#ozgecmis">Özgeçmiş</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="profile" id="biyografi">
     <div class="avatar" aria-hidden="true">
       TAC
       <img src="assets/Profil.png" alt="" onerror="this.remove()">
     </div>
     <div>
-      <h1>Teoman Arda Canbaz</h1>
+      <h2 class="profile-name">Teoman Arda Canbaz</h2>
       <p class="born">(2007)</p>
-      <nav>
-        <a href="#metin">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7"/></svg>
-          Sanatçı Metni
-        </a>
-        <a href="#ozgecmis">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 4l9 6.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/></svg>
-          Özgeçmiş
-        </a>
-      </nav>
       <p class="intro clamped" id="intro">Teoman Arda Canbaz (d. 2007, Mersin), Nevit Kodallı Güzel Sanatlar Lisesi'nin ardından Anadolu Üniversitesi Güzel Sanatlar Fakültesi Heykel Bölümü'nde lisans eğitimini ve sanatsal çalışmalarını Eskişehir'de sürdürmektedir. Pratiğinde sert malzemelerle oyma, yontma ve yüzeye malzeme birleştirme tekniklerine odaklanır. İlk kişisel sergisini desen ve lavi çalışmaları üzerine açan, ayrıca UNESCO Âşık Veysel Yılı Sergisi ve Ahmet Yeşil Sanat Galerisi seçkileri başta olmak üzere çeşitli karma sergilerde yer alan Canbaz; kütle, doku ve maddesel direnç üzerine üretmeye devam etmektedir.</p>
       <button class="more" type="button" aria-controls="intro" aria-expanded="false">Devamını Oku</button>
     </div>
-  </header>
+  </section>
 
   <main class="wrap">
     <section id="metin">
