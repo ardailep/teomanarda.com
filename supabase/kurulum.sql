@@ -18,6 +18,11 @@ create table if not exists public.works (
 
 alter table public.works enable row level security;
 
+-- Tabloyu siteye aç (yeni projelerde otomatik açılmıyor). Kimin ne yapabileceğini
+-- yine aşağıdaki kurallar (RLS) belirler: yazma yalnızca sahibine açıktır.
+grant select on public.works to anon, authenticated;
+grant insert, update, delete on public.works to authenticated;
+
 drop policy if exists "works_herkes_okur"   on public.works;
 drop policy if exists "works_sahip_ekler"   on public.works;
 drop policy if exists "works_sahip_duzenler" on public.works;

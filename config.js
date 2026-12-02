@@ -5,6 +5,6 @@
 // Bu anahtarın sitede görünmesi normaldir; yazma yetkisi kurulum.sql'deki kurallarla yalnızca sana aittir.
 // "service_role" / "secret" anahtarını ASLA buraya yazma.
 window.SITE_CONFIG = {
-  supabaseUrl: "",
-  supabaseKey: ""
+  supabaseUrl: "https://wcdgyuchvvmimoqfaufy.supabase.co",
+  supabaseKey: "sb_publishable_ueO1AKKHuBsEP4Dnf7lCTw_yZxnyvcl"
 };
