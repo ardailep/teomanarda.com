@@ -155,6 +155,24 @@
     ul.list .y { color: var(--muted); font-variant-numeric: tabular-nums; }
     @media (max-width: 520px) { ul.list li { grid-template-columns: 1fr; gap: 0; padding: 0.5rem 0; } }
 
+    /* Ana sayfadaki "Son işler" şeridi */
+    .home-works { margin-top: 3.5rem; max-width: 46rem; }
+    .hw-label { margin: 0 0 0.75rem !important; font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted) !important; text-shadow: 0 1px 8px rgba(0,0,0,0.6); }
+    .hw-row { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    .hw-item {
+      padding: 0; border: 0; background: none; cursor: pointer;
+      width: 110px; height: 110px; opacity: 0.6;
+      transition: opacity 0.25s, transform 0.25s;
+    }
+    .hw-item img { display: block; width: 100%; height: 100%; object-fit: cover; box-shadow: 0 6px 20px rgba(0,0,0,0.4); }
+    .hw-item:hover, .hw-item:focus-visible { opacity: 1; transform: translateY(-2px); }
+    .hw-all {
+      margin-top: 0.9rem; padding: 0; border: 0; background: none; cursor: pointer;
+      color: var(--muted); font: inherit; font-size: 0.9rem; text-shadow: 0 1px 8px rgba(0,0,0,0.6);
+    }
+    .hw-all:hover, .hw-all:focus-visible { color: var(--fg); }
+    @media (max-width: 520px) { .hw-item { width: 84px; height: 84px; } .hw-row { gap: 0.5rem; } }
+
     /* İşler */
     .works { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 2rem 1.75rem; }
     .works:empty { display: none; }
@@ -174,7 +192,20 @@
     }
     .lightbox::backdrop { background: rgba(0,0,0,0.82); }
     .lb-inner { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; max-height: 94vh; }
-    .lb-inner img { width: 100%; height: 100%; max-height: 94vh; object-fit: contain; background: #0e0e0e; }
+    .lb-media { position: relative; min-height: 0; background: #0e0e0e; touch-action: pan-y; }
+    .lb-inner img { display: block; width: 100%; height: 100%; max-height: 94vh; object-fit: contain; background: #0e0e0e; transition: opacity 0.2s; }
+    .lb-inner img.loading { opacity: 0.25; }
+    .lb-nav {
+      position: absolute; top: 50%; transform: translateY(-50%); z-index: 2;
+      width: 3rem; height: 3rem; border-radius: 50%; border: 0;
+      background: rgba(0,0,0,0.55); color: #fff; font-size: 1.6rem; line-height: 1;
+      display: grid; place-items: center; cursor: pointer; transition: background 0.15s;
+    }
+    .lb-nav:hover, .lb-nav:focus-visible { background: rgba(0,0,0,0.85); }
+    .lb-nav[hidden] { display: none; }
+    .lb-prev { left: 0.75rem; }
+    .lb-next { right: 0.75rem; }
+    .lb-count { margin: 0 0 0.6rem; font-size: 0.8rem; color: var(--muted); letter-spacing: 0.05em; font-variant-numeric: tabular-nums; }
     .lb-text { padding: 2rem 1.75rem; overflow-y: auto; }
     .lb-text h3 { margin: 0 0 0.3rem; font-size: 1.35rem; }
     .lb-text .ws { color: var(--muted); font-size: 0.92rem; margin: 0 0 1rem; }
@@ -191,6 +222,9 @@
     @media (max-width: 800px) {
       .lb-inner { grid-template-columns: 1fr; overflow-y: auto; }
       .lb-inner img { max-height: 70vh; height: auto; }
+      .lb-nav { width: 2.6rem; height: 2.6rem; font-size: 1.35rem; }
+      .lb-prev { left: 0.4rem; }
+      .lb-next { right: 0.4rem; }
     }
 
     /* Haberler */
@@ -251,6 +285,12 @@
   <main>
     <section class="panel" id="anasayfa">
       <p class="bio">Teoman Arda Canbaz (d. 2007, Mersin), Nevit Kodallı Güzel Sanatlar Lisesi'nin ardından Anadolu Üniversitesi Güzel Sanatlar Fakültesi Heykel Bölümü'nde lisans eğitimini ve sanatsal çalışmalarını Eskişehir'de sürdürmektedir. Pratiğinde sert malzemelerle oyma, yontma ve yüzeye malzeme birleştirme tekniklerine odaklanır. Kütle, doku ve maddesel direnç üzerine yoğunlaşan katmanlı yüzey araştırmaları yapan Canbaz, malzemenin fiziksel sınırları ve plastik ilkeler üzerine üretmeye devam etmektedir.</p>
+
+      <div class="home-works" id="homeWorks" hidden>
+        <p class="hw-label">Son işler</p>
+        <div class="hw-row" id="homeWorksRow"></div>
+        <button class="hw-all" type="button" data-goto="isler">Tüm işler →</button>
+      </div>
     </section>
 
     <section class="panel" id="isler" role="tabpanel" hidden>
@@ -358,8 +398,13 @@
   <dialog class="lightbox" id="lightbox" aria-label="Eser">
     <button class="lb-close" type="button" aria-label="Kapat">×</button>
     <div class="lb-inner">
-      <img id="lbImg" alt="">
+      <div class="lb-media">
+        <img id="lbImg" alt="">
+        <button class="lb-nav lb-prev" type="button" aria-label="Önceki eser">‹</button>
+        <button class="lb-nav lb-next" type="button" aria-label="Sonraki eser">›</button>
+      </div>
       <div class="lb-text">
+        <p class="lb-count" id="lbCount"></p>
         <h3 id="lbTitle"></h3>
         <p class="ws" id="lbMeta"></p>
         <div class="lb-desc" id="lbDesc"></div>
@@ -406,16 +451,58 @@
         }).join('');
       }
 
-      function open(w) {
-        document.getElementById('lbImg').src = img(w.image_path);
-        document.getElementById('lbImg').alt = w.title;
+      var list = [];   // sitedeki sırayla eserler
+      var current = 0;
+      var lbImg = document.getElementById('lbImg');
+      lbImg.addEventListener('load', function () { lbImg.classList.remove('loading'); });
+
+      function show(i) {
+        if (!list.length) return;
+        current = (i + list.length) % list.length; // sondan sonra başa, baştan önce sona
+        var w = list[current];
+        lbImg.classList.add('loading');
+        lbImg.src = img(w.image_path);
+        lbImg.alt = w.title;
+        document.getElementById('lbCount').textContent = list.length > 1 ? (current + 1) + ' / ' + list.length : '';
         document.getElementById('lbTitle').textContent = w.title;
         document.getElementById('lbMeta').textContent = meta(w);
         document.getElementById('lbDesc').innerHTML = md(w.description || '');
-        lb.showModal();
+        lb.querySelector('.lb-text').scrollTop = 0;
+        // komşu eserlerin fotoğraflarını önceden yükle
+        [current - 1, current + 1].forEach(function (j) {
+          if (list.length > 1) new Image().src = img(list[(j + list.length) % list.length].image_path);
+        });
       }
+      function open(i) {
+        var many = list.length > 1;
+        lb.querySelectorAll('.lb-nav').forEach(function (n) { n.hidden = !many; });
+        show(i);
+        if (!lb.open) lb.showModal();
+      }
+
+      lb.querySelector('.lb-prev').addEventListener('click', function () { show(current - 1); });
+      lb.querySelector('.lb-next').addEventListener('click', function () { show(current + 1); });
       lb.querySelector('.lb-close').addEventListener('click', function () { lb.close(); });
       lb.addEventListener('click', function (e) { if (e.target === lb) lb.close(); });
+      lb.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowLeft') { e.preventDefault(); show(current - 1); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); show(current + 1); }
+      });
+      lb.addEventListener('close', function () { lbImg.removeAttribute('src'); });
+
+      // Telefonda fotoğrafı sağa/sola kaydırarak geçiş
+      var touchX = null, touchY = null;
+      var media = lb.querySelector('.lb-media');
+      media.addEventListener('touchstart', function (e) {
+        touchX = e.touches[0].clientX; touchY = e.touches[0].clientY;
+      }, { passive: true });
+      media.addEventListener('touchend', function (e) {
+        if (touchX === null) return;
+        var dx = e.changedTouches[0].clientX - touchX;
+        var dy = e.changedTouches[0].clientY - touchY;
+        touchX = touchY = null;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) show(current + (dx < 0 ? 1 : -1));
+      }, { passive: true });
 
       fetch(base + '/rest/v1/works?select=*&order=year.desc.nullslast,created_at.desc', {
         headers: { apikey: cfg.supabaseKey }
@@ -423,8 +510,9 @@
         .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
         .then(function (works) {
           if (!works.length) return;
+          list = works;
           document.getElementById('worksEmpty').hidden = true;
-          works.forEach(function (w) {
+          works.forEach(function (w, i) {
             var b = document.createElement('button');
             b.type = 'button';
             b.className = 'work';
@@ -433,9 +521,24 @@
             var t = document.createElement('span'); t.className = 'wt'; t.textContent = w.title;
             var s = document.createElement('span'); s.className = 'ws'; s.textContent = meta(w);
             b.append(im, t, s);
-            b.addEventListener('click', function () { open(w); });
+            b.addEventListener('click', function () { open(i); });
             grid.appendChild(b);
           });
+
+          // Ana sayfada son 6 iş; tıklayınca İşler sekmesi açılır
+          var row = document.getElementById('homeWorksRow');
+          works.slice(0, 6).forEach(function (w) {
+            var h = document.createElement('button');
+            h.type = 'button';
+            h.className = 'hw-item';
+            h.dataset.goto = 'isler';
+            h.title = w.title;
+            var im = document.createElement('img');
+            im.src = img(w.image_path); im.alt = w.title; im.loading = 'lazy';
+            h.appendChild(im);
+            row.appendChild(h);
+          });
+          document.getElementById('homeWorks').hidden = false;
         })
         .catch(function () { /* bağlantı yoksa "yakında" yazısı kalır */ });
     })();
@@ -457,6 +560,11 @@
       }
       buttons.forEach(function (b) {
         b.addEventListener('click', function () { show(b.dataset.panel); });
+      });
+      // Ana sayfadaki "Son işler" gibi sonradan eklenen bağlantılar
+      document.addEventListener('click', function (e) {
+        var g = e.target.closest && e.target.closest('[data-goto]');
+        if (g) show(g.dataset.goto);
       });
 
       function onScroll() { top.classList.toggle('scrolled', window.scrollY > 10); }
