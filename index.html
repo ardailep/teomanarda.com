@@ -155,6 +155,39 @@
     ul.list .y { color: var(--muted); font-variant-numeric: tabular-nums; }
     @media (max-width: 520px) { ul.list li { grid-template-columns: 1fr; gap: 0; padding: 0.5rem 0; } }
 
+    /* İşler */
+    .works { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 2rem 1.75rem; }
+    .works:empty { display: none; }
+    .work { margin: 0; padding: 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: zoom-in; }
+    .work img {
+      display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover;
+      background: rgba(0,0,0,0.3); box-shadow: 0 8px 30px rgba(0,0,0,0.35);
+      transition: transform 0.25s, filter 0.25s;
+    }
+    .work:hover img, .work:focus-visible img { transform: translateY(-3px); filter: brightness(1.08); }
+    .work .wt { display: block; margin-top: 0.7rem; font-weight: 600; }
+    .work .ws { display: block; color: var(--muted); font-size: 0.88rem; }
+
+    .lightbox {
+      width: min(1200px, 94vw); max-height: 94vh; padding: 0; border: 0; background: #151515; color: var(--fg);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    }
+    .lightbox::backdrop { background: rgba(0,0,0,0.82); }
+    .lb-inner { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; max-height: 94vh; }
+    .lb-inner img { width: 100%; height: 100%; max-height: 94vh; object-fit: contain; background: #0e0e0e; }
+    .lb-text { padding: 2rem 1.75rem; overflow-y: auto; }
+    .lb-text h3 { margin: 0 0 0.3rem; font-size: 1.35rem; }
+    .lb-text .ws { color: var(--muted); font-size: 0.92rem; margin: 0 0 1rem; }
+    .lb-text p { color: var(--text); white-space: pre-line; margin: 0; }
+    .lb-close {
+      position: absolute; top: 0.6rem; right: 0.75rem; width: 2.4rem; height: 2.4rem; border-radius: 50%;
+      border: 0; background: rgba(0,0,0,0.55); color: #fff; font-size: 1.5rem; line-height: 1; cursor: pointer;
+    }
+    @media (max-width: 800px) {
+      .lb-inner { grid-template-columns: 1fr; overflow-y: auto; }
+      .lb-inner img { max-height: 70vh; height: auto; }
+    }
+
     /* Haberler */
     .news { list-style: none; margin: 0; padding: 0; max-width: 52rem; }
     .news li { padding: 1.4rem 0; border-top: 1px solid var(--line); }
@@ -217,7 +250,8 @@
 
     <section class="panel" id="isler" role="tabpanel" hidden>
       <h2>İşler</h2>
-      <p class="empty">Çalışmalar yakında burada olacak.</p>
+      <div class="works" id="works"></div>
+      <p class="empty" id="worksEmpty">Çalışmalar yakında burada olacak.</p>
     </section>
 
     <section class="panel" id="hakkinda" role="tabpanel" hidden>
@@ -315,6 +349,66 @@
   </main>
 
   <footer>© Teoman Arda Canbaz</footer>
+
+  <dialog class="lightbox" id="lightbox" aria-label="Eser">
+    <button class="lb-close" type="button" aria-label="Kapat">×</button>
+    <div class="lb-inner">
+      <img id="lbImg" alt="">
+      <div class="lb-text">
+        <h3 id="lbTitle"></h3>
+        <p class="ws" id="lbMeta"></p>
+        <p id="lbDesc"></p>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="config.js"></script>
+  <script>
+    // İşler: eserleri Supabase'den okur (admin.html'den eklenir)
+    (function () {
+      var cfg = window.SITE_CONFIG || {};
+      if (!cfg.supabaseUrl || !cfg.supabaseKey) return;
+      var base = cfg.supabaseUrl.replace(/\/+$/, '');
+      var grid = document.getElementById('works');
+      var lb = document.getElementById('lightbox');
+
+      function img(path) { return base + '/storage/v1/object/public/works/' + encodeURIComponent(path); }
+      function meta(w) { return [w.year, w.technique, w.dimensions].filter(Boolean).join(' · '); }
+
+      function open(w) {
+        document.getElementById('lbImg').src = img(w.image_path);
+        document.getElementById('lbImg').alt = w.title;
+        document.getElementById('lbTitle').textContent = w.title;
+        document.getElementById('lbMeta').textContent = meta(w);
+        document.getElementById('lbDesc').textContent = w.description || '';
+        lb.showModal();
+      }
+      lb.querySelector('.lb-close').addEventListener('click', function () { lb.close(); });
+      lb.addEventListener('click', function (e) { if (e.target === lb) lb.close(); });
+
+      fetch(base + '/rest/v1/works?select=*&order=year.desc.nullslast,created_at.desc', {
+        headers: { apikey: cfg.supabaseKey }
+      })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (works) {
+          if (!works.length) return;
+          document.getElementById('worksEmpty').hidden = true;
+          works.forEach(function (w) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'work';
+            var im = document.createElement('img');
+            im.src = img(w.image_path); im.alt = w.title; im.loading = 'lazy';
+            var t = document.createElement('span'); t.className = 'wt'; t.textContent = w.title;
+            var s = document.createElement('span'); s.className = 'ws'; s.textContent = meta(w);
+            b.append(im, t, s);
+            b.addEventListener('click', function () { open(w); });
+            grid.appendChild(b);
+          });
+        })
+        .catch(function () { /* bağlantı yoksa "yakında" yazısı kalır */ });
+    })();
+  </script>
 
   <script>
     (function () {
