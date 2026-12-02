@@ -4,20 +4,140 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Teoman Arda Canbaz</title>
+  <meta name="description" content="Teoman Arda Canbaz (d. 2007, Mersin) — heykel, sert malzemeler, yüzey müdahaleleri ve maddesel yoğunluk üzerine çalışan sanatçı.">
   <style>
-    html, body { height: 100%; margin: 0; }
-    body {
-      background: #1e1e1e;
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    :root {
+      --bg: #1e1e1e;
+      --fg: #ffffff;
+      --muted: #a3a3a3;
+      --line: #3a3a3a;
     }
-    h1 { font-weight: 500; font-size: clamp(1.8rem, 5vw, 3.5rem); text-align: center; padding: 0 1rem; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 17px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 0 1.5rem; }
+
+    header {
+      min-height: 70vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 4rem 1.5rem;
+    }
+    header h1 {
+      margin: 0;
+      font-weight: 500;
+      font-size: clamp(2rem, 6vw, 3.75rem);
+      letter-spacing: 0.01em;
+      line-height: 1.15;
+    }
+    header p { margin: 0.75rem 0 0; color: var(--muted); letter-spacing: 0.05em; }
+    nav { margin-top: 2.5rem; display: flex; gap: 1.75rem; flex-wrap: wrap; justify-content: center; }
+    nav a {
+      color: var(--fg);
+      text-decoration: none;
+      font-size: 0.9rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      border-bottom: 1px solid transparent;
+      padding-bottom: 2px;
+    }
+    nav a:hover, nav a:focus-visible { border-bottom-color: var(--fg); }
+
+    section { padding: 3.5rem 0; border-top: 1px solid var(--line); }
+    h2 {
+      margin: 0 0 1.75rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    h3 { margin: 2.25rem 0 0.75rem; font-size: 1.05rem; font-weight: 600; }
+    h3:first-of-type { margin-top: 0; }
+    p { margin: 0 0 1.25rem; }
+
+    ul.cv { list-style: none; margin: 0; padding: 0; }
+    ul.cv li {
+      display: grid;
+      grid-template-columns: 8.5rem 1fr;
+      gap: 1rem;
+      padding: 0.35rem 0;
+    }
+    ul.cv .y { color: var(--muted); font-variant-numeric: tabular-nums; }
+    @media (max-width: 520px) {
+      ul.cv li { grid-template-columns: 1fr; gap: 0; padding: 0.5rem 0; }
+    }
+
+    footer { border-top: 1px solid var(--line); padding: 2rem 0 3rem; color: var(--muted); font-size: 0.85rem; text-align: center; }
   </style>
 </head>
 <body>
-  <h1>Teoman Arda Canbaz</h1>
+  <header>
+    <h1>Teoman Arda Canbaz</h1>
+    <p>Heykel · Eskişehir</p>
+    <nav>
+      <a href="#metin">Sanatçı Metni</a>
+      <a href="#biyografi">Biyografi</a>
+      <a href="#ozgecmis">Özgeçmiş</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section id="metin">
+      <h2>Sanatçı Metni</h2>
+      <p>Teoman Arda Canbaz (d. 2007, Mersin), sert malzemeler, yüzey müdahaleleri ve maddesel yoğunluk üzerine odaklanan bir sanat pratiği yürütmektedir. Lise eğitimini Nevit Kodallı Güzel Sanatlar Lisesi'nde tamamladıktan sonra lisans eğitimini Anadolu Üniversitesi Güzel Sanatlar Fakültesi Heykel Bölümü'nde sürdüren sanatçı; üretim sürecinde oyma, yontma ve farklı materyalleri doğrudan yüzeye birleştirme yöntemlerini temel alır. Malzemeyi ehlileştirip pürüzsüzleştirmek yerine onun doğal direncini, kırılganlığını, gerilimini ve ham dokusunu görünür kılmayı hedefler.</p>
+      <p>Canbaz'ın pratiğinde yüzey; yalnızca üzerine form yerleştirilen pasif bir taşıyıcı değil, malzemenin fiziksel olarak inşa edildiği, katmanlar halinde yığıldığı, kazındığı ve dönüştürüldüğü aktif bir müdahale alanıdır. Üretim sürecinde önceden belirlenmiş sabit bir görsel dile veya anlatı kalıbına bağlı kalmaktansa; kütle, denge, boşluk ve doku gibi temel plastik ilkeleri ve malzemenin kendi ağırlığını önceler.</p>
+      <p>Farklı fiziksel özelliklere sahip sert materyalleri bir araya getirerek yüzeyde yeni bir topografya kuran sanatçı, her müdahalede malzemenin sınırlarını ve dış etkilere verdiği tepkiyi kayıt altına alır. Desen ve lavi odaklı ilk kişisel sergisinin ardından ulusal ölçekte çeşitli karma sergilerde yer alan Canbaz, Eskişehir'de sürdürdüğü çalışmalarında yontma ve ekleme pratiklerini bir arada kullanarak madde ile mekân arasındaki dokunsal ve yapısal ilişkiyi araştırmaya devam etmektedir.</p>
+    </section>
+
+    <section id="biyografi">
+      <h2>Biyografi</h2>
+      <p>Teoman Arda Canbaz (d. 2007, Mersin), Nevit Kodallı Güzel Sanatlar Lisesi'nin ardından Anadolu Üniversitesi Güzel Sanatlar Fakültesi Heykel Bölümü'nde lisans eğitimini ve sanatsal çalışmalarını Eskişehir'de sürdürmektedir. Pratiğinde sert malzemelerle oyma, yontma ve yüzeye malzeme birleştirme tekniklerine odaklanır. İlk kişisel sergisini desen ve lavi çalışmaları üzerine açan, ayrıca UNESCO Âşık Veysel Yılı Sergisi ve Ahmet Yeşil Sanat Galerisi seçkileri başta olmak üzere çeşitli karma sergilerde yer alan Canbaz; kütle, doku ve maddesel direnç üzerine üretmeye devam etmektedir.</p>
+    </section>
+
+    <section id="ozgecmis">
+      <h2>Özgeçmiş</h2>
+
+      <h3>Eğitim</h3>
+      <ul class="cv">
+        <li><span class="y">2026 – Devam</span><span>Anadolu Üniversitesi, Güzel Sanatlar Fakültesi, Heykel Bölümü (Lisans), Eskişehir</span></li>
+        <li><span class="y">2021 – 2025</span><span>Nevit Kodallı Güzel Sanatlar Lisesi, Mersin</span></li>
+      </ul>
+
+      <h3>Kişisel Sergiler</h3>
+      <ul class="cv">
+        <li><span class="y"></span><span>Desen ve Lavi Sergisi</span></li>
+      </ul>
+
+      <h3>Seçilmiş Karma Sergiler</h3>
+      <ul class="cv">
+        <li><span class="y"></span><span>Dilden Dile Karma Resim Sergisi, Maia Art Gallery, Mersin</span></li>
+        <li><span class="y"></span><span>Mini Paint 4 Karma Sergisi, Ahmet Yeşil Sanat Galerisi, Mersin</span></li>
+        <li><span class="y"></span><span>Mini Paint 3 Karma Sergisi, Ahmet Yeşil Sanat Galerisi, Mersin</span></li>
+        <li><span class="y">2023</span><span>UNESCO Âşık Veysel Yılı Sergisi</span></li>
+        <li><span class="y"></span><span>Nevit Kodallı Güzel Sanatlar Lisesi Dönem Sonu Sergileri, Mersin</span></li>
+      </ul>
+
+      <h3>Yarışmalar ve Seçkiler</h3>
+      <ul class="cv">
+        <li><span class="y"></span><span>Marmara Üniversitesi II. Ulusal Resim Yarışması (Katılım)</span></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">© Teoman Arda Canbaz</div>
+  </footer>
 </body>
 </html>
