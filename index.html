@@ -178,7 +178,12 @@
     .lb-text { padding: 2rem 1.75rem; overflow-y: auto; }
     .lb-text h3 { margin: 0 0 0.3rem; font-size: 1.35rem; }
     .lb-text .ws { color: var(--muted); font-size: 0.92rem; margin: 0 0 1rem; }
-    .lb-text p { color: var(--text); white-space: pre-line; margin: 0; }
+    .lb-text p { color: var(--text); margin: 0; }
+    .lb-desc { color: var(--text); }
+    .lb-desc p, .lb-desc ul { margin: 0 0 0.85rem; }
+    .lb-desc ul { padding-left: 1.2rem; }
+    .lb-desc a { color: var(--fg); text-underline-offset: 3px; }
+    .lb-desc strong { color: var(--fg); }
     .lb-close {
       position: absolute; top: 0.6rem; right: 0.75rem; width: 2.4rem; height: 2.4rem; border-radius: 50%;
       border: 0; background: rgba(0,0,0,0.55); color: #fff; font-size: 1.5rem; line-height: 1; cursor: pointer;
@@ -357,7 +362,7 @@
       <div class="lb-text">
         <h3 id="lbTitle"></h3>
         <p class="ws" id="lbMeta"></p>
-        <p id="lbDesc"></p>
+        <div class="lb-desc" id="lbDesc"></div>
       </div>
     </div>
   </dialog>
@@ -375,12 +380,38 @@
       function img(path) { return base + '/storage/v1/object/public/works/' + encodeURIComponent(path); }
       function meta(w) { return [w.year, w.technique, w.dimensions].filter(Boolean).join(' · '); }
 
+      // Açıklamalar için basit ve güvenli Markdown: **kalın**, *italik*, ~~çizili~~,
+      // [bağlantı](https://...), "- " ile başlayan satırlar liste, boş satır yeni paragraf.
+      // Önce tüm HTML etkisiz hale getirilir; yalnızca bu biçimler eklenir.
+      function md(src) {
+        var s = String(src).replace(/\r\n?/g, '\n')
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        function inline(t) {
+          return t
+            .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+            .replace(/\*\*(?=\S)([^\n]*?\S)\*\*/g, '<strong>$1</strong>')
+            .replace(/__(?=\S)([^\n]*?\S)__/g, '<strong>$1</strong>')
+            .replace(/(^|[^*\w])\*(?=\S)([^*\n]*?\S)\*(?![*\w])/g, '$1<em>$2</em>')
+            .replace(/(^|[^_\w])_(?=\S)([^_\n]*?\S)_(?![_\w])/g, '$1<em>$2</em>')
+            .replace(/~~(?=\S)([^\n]*?\S)~~/g, '<del>$1</del>');
+        }
+        return s.split(/\n\s*\n/).map(function (block) {
+          var lines = block.split('\n').filter(function (l) { return l.trim() !== ''; });
+          if (!lines.length) return '';
+          if (lines.every(function (l) { return /^\s*[-*•]\s+/.test(l); })) {
+            return '<ul>' + lines.map(function (l) { return '<li>' + inline(l.replace(/^\s*[-*•]\s+/, '')) + '</li>'; }).join('') + '</ul>';
+          }
+          return '<p>' + lines.map(inline).join('<br>') + '</p>';
+        }).join('');
+      }
+
       function open(w) {
         document.getElementById('lbImg').src = img(w.image_path);
         document.getElementById('lbImg').alt = w.title;
         document.getElementById('lbTitle').textContent = w.title;
         document.getElementById('lbMeta').textContent = meta(w);
-        document.getElementById('lbDesc').textContent = w.description || '';
+        document.getElementById('lbDesc').innerHTML = md(w.description || '');
         lb.showModal();
       }
       lb.querySelector('.lb-close').addEventListener('click', function () { lb.close(); });
