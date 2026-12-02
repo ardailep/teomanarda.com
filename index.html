@@ -155,23 +155,40 @@
     ul.list .y { color: var(--muted); font-variant-numeric: tabular-nums; }
     @media (max-width: 520px) { ul.list li { grid-template-columns: 1fr; gap: 0; padding: 0.5rem 0; } }
 
-    /* Ana sayfadaki "Son işler" şeridi */
-    .home-works { margin-top: 3.5rem; max-width: 46rem; }
-    .hw-label { margin: 0 0 0.75rem !important; font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted) !important; text-shadow: 0 1px 8px rgba(0,0,0,0.6); }
-    .hw-row { display: flex; gap: 0.75rem; flex-wrap: wrap; }
-    .hw-item {
-      padding: 0; border: 0; background: none; cursor: pointer;
-      width: 110px; height: 110px; opacity: 0.6;
-      transition: opacity 0.25s, transform 0.25s;
+    /* Ana sayfa: ekranın altında kart gibi duran işler (her yenilemede karışır) */
+    .home-cards {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 4;
+      display: flex; justify-content: center; align-items: flex-end;
+      padding: 0 6rem 0 2rem; pointer-events: none;
+      transition: transform 0.45s ease, opacity 0.35s ease;
     }
-    .hw-item img { display: block; width: 100%; height: 100%; object-fit: cover; box-shadow: 0 6px 20px rgba(0,0,0,0.4); }
-    .hw-item:hover, .hw-item:focus-visible { opacity: 1; transform: translateY(-2px); }
-    .hw-all {
-      margin-top: 0.9rem; padding: 0; border: 0; background: none; cursor: pointer;
-      color: var(--muted); font: inherit; font-size: 0.9rem; text-shadow: 0 1px 8px rgba(0,0,0,0.6);
+    .home-cards[hidden] { display: none; }
+    body.reading .home-cards { transform: translateY(110%); opacity: 0; }
+    .hc {
+      --r: 0deg; --y: 0px;
+      position: relative; flex: none; pointer-events: auto;
+      width: 150px; aspect-ratio: 4 / 5; margin: 0 -14px; padding: 0;
+      border: 5px solid #f2efe9; border-bottom-width: 16px; border-radius: 3px;
+      background: #f2efe9; cursor: pointer;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.5);
+      transform: translateY(calc(42% + var(--y))) rotate(var(--r));
+      transition: transform 0.3s cubic-bezier(.2,.8,.3,1.2), box-shadow 0.3s;
     }
-    .hw-all:hover, .hw-all:focus-visible { color: var(--fg); }
-    @media (max-width: 520px) { .hw-item { width: 84px; height: 84px; } .hw-row { gap: 0.5rem; } }
+    .hc img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .hc:hover, .hc:focus-visible {
+      z-index: 2; transform: translateY(-6px) rotate(0deg) scale(1.06);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.6); outline: none;
+    }
+    /* kartlar ekranın altını kapatmasın diye ana sayfada alt boşluk */
+    #anasayfa { padding-bottom: 180px; }
+    body:not(.reading) footer { visibility: hidden; }
+    @media (max-width: 900px) { .hc:nth-child(n+6) { display: none; } }
+    @media (max-width: 640px) {
+      .home-cards { padding: 0 4.5rem 0 1rem; }
+      .hc { width: 106px; margin: 0 -12px; border-width: 4px; border-bottom-width: 12px; }
+      .hc:nth-child(n+5) { display: none; }
+      #anasayfa { padding-bottom: 120px; }
+    }
 
     /* İşler */
     .works { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 2rem 1.75rem; }
@@ -285,12 +302,6 @@
   <main>
     <section class="panel" id="anasayfa">
       <p class="bio">Teoman Arda Canbaz (d. 2007, Mersin), Nevit Kodallı Güzel Sanatlar Lisesi'nin ardından Anadolu Üniversitesi Güzel Sanatlar Fakültesi Heykel Bölümü'nde lisans eğitimini ve sanatsal çalışmalarını Eskişehir'de sürdürmektedir. Pratiğinde sert malzemelerle oyma, yontma ve yüzeye malzeme birleştirme tekniklerine odaklanır. Kütle, doku ve maddesel direnç üzerine yoğunlaşan katmanlı yüzey araştırmaları yapan Canbaz, malzemenin fiziksel sınırları ve plastik ilkeler üzerine üretmeye devam etmektedir.</p>
-
-      <div class="home-works" id="homeWorks" hidden>
-        <p class="hw-label">Son işler</p>
-        <div class="hw-row" id="homeWorksRow"></div>
-        <button class="hw-all" type="button" data-goto="isler">Tüm işler →</button>
-      </div>
     </section>
 
     <section class="panel" id="isler" role="tabpanel" hidden>
@@ -392,6 +403,8 @@
       </ul>
     </section>
   </main>
+
+  <div class="home-cards" id="homeCards" hidden></div>
 
   <footer>© Teoman Arda Canbaz</footer>
 
@@ -525,20 +538,28 @@
             grid.appendChild(b);
           });
 
-          // Ana sayfada son 6 iş; tıklayınca İşler sekmesi açılır
-          var row = document.getElementById('homeWorksRow');
-          works.slice(0, 6).forEach(function (w) {
-            var h = document.createElement('button');
-            h.type = 'button';
-            h.className = 'hw-item';
-            h.dataset.goto = 'isler';
-            h.title = w.title;
+          // Ana sayfanın altındaki kartlar: her yüklemede rastgele seçim, sıra ve eğim
+          var deck = works.slice();
+          for (var k = deck.length - 1; k > 0; k--) {
+            var r = Math.floor(Math.random() * (k + 1));
+            var tmp = deck[k]; deck[k] = deck[r]; deck[r] = tmp;
+          }
+          var cards = document.getElementById('homeCards');
+          deck.slice(0, 7).forEach(function (w) {
+            var c = document.createElement('button');
+            c.type = 'button';
+            c.className = 'hc';
+            c.dataset.goto = 'isler';
+            c.title = w.title;
+            c.setAttribute('aria-label', w.title + ' — İşler sekmesine git');
+            c.style.setProperty('--r', (Math.random() * 14 - 7).toFixed(1) + 'deg');
+            c.style.setProperty('--y', Math.round(Math.random() * 22) + 'px');
             var im = document.createElement('img');
-            im.src = img(w.image_path); im.alt = w.title; im.loading = 'lazy';
-            h.appendChild(im);
-            row.appendChild(h);
+            im.src = img(w.image_path); im.alt = '';
+            c.appendChild(im);
+            cards.appendChild(c);
           });
-          document.getElementById('homeWorks').hidden = false;
+          cards.hidden = false;
         })
         .catch(function () { /* bağlantı yoksa "yakında" yazısı kalır */ });
     })();
