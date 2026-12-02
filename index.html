@@ -10,16 +10,18 @@
   <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #1e1e1e;
       --fg: #ffffff;
-      --muted: #a3a3a3;
-      --line: #3a3a3a;
+      --text: #e6e6e6;
+      --muted: #b0b0b0;
+      --line: rgba(255,255,255,0.18);
     }
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: #1e1e1e;
       color: var(--fg);
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       font-size: 17px;
@@ -28,46 +30,64 @@
     }
     a { color: inherit; }
 
-    /* Tam ekran kapak */
-    .cover {
-      position: relative;
-      min-height: 100vh;
-      min-height: 100svh;
-      background: #2a2a2a url("assets/Background.png") center / cover no-repeat;
+    /* Sabit, hafif bulanık ve yavaşça geçiş yapan arka plan */
+    .bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: #1e1e1e; }
+    .bg div {
+      position: absolute;
+      inset: -30px;
+      background: center / cover no-repeat;
+      filter: blur(5px);
     }
-    .cover::before {
+    .bg .a { background-image: url("assets/Background.png"); }
+    .bg .b { background-image: url("assets/Background2.png"); opacity: 0; animation: crossfade 24s ease-in-out infinite; }
+    @keyframes crossfade {
+      0%, 35%  { opacity: 0; }
+      50%, 85% { opacity: 1; }
+      100%     { opacity: 0; }
+    }
+    .bg::after {
       content: "";
       position: absolute;
       inset: 0;
-      background:
-        linear-gradient(to bottom, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.45) 35%, rgba(0,0,0,0) 60%, rgba(30,30,30,0.85) 100%);
-      pointer-events: none;
+      background: rgba(0,0,0,0.5);
+      transition: background 0.4s;
     }
-    .topbar {
-      position: relative;
-      z-index: 1;
+    body.reading .bg::after { background: rgba(0,0,0,0.68); }
+    @media (prefers-reduced-motion: reduce) { .bg .b { animation: none; } }
+
+    /* Üst çubuk: isim + sekmeler, her zaman görünür */
+    .top {
+      position: sticky;
+      top: 0;
+      z-index: 5;
       display: flex;
-      align-items: flex-start;
-      gap: 2rem 3rem;
-      padding: 2.25rem 3rem;
+      align-items: center;
+      gap: 1rem 3rem;
+      padding: 1.75rem 3rem;
       text-shadow: 0 1px 12px rgba(0,0,0,0.6);
+      transition: background 0.25s, padding 0.25s;
     }
-    .intro { max-width: 46rem; }
+    .top.scrolled {
+      padding-top: 1rem;
+      padding-bottom: 1rem;
+      background: rgba(15,15,15,0.7);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+    }
     .brand {
       margin: 0;
+      padding: 0;
+      background: none;
+      border: 0;
+      color: var(--fg);
       font-family: "Crimson Pro", Georgia, "Times New Roman", serif;
       font-size: clamp(2rem, 3.6vw, 2.9rem);
       font-weight: 400;
       line-height: 1.1;
+      cursor: pointer;
+      text-shadow: inherit;
+      text-align: left;
     }
-    .bio {
-      margin: 1.1rem 0 0;
-      font-size: 0.98rem;
-      line-height: 1.8;
-      color: rgba(255,255,255,0.92);
-    }
-
-    /* Sekme düğmeleri */
     .tabs {
       margin-left: auto;
       display: flex;
@@ -90,13 +110,67 @@
     }
     .tabs button:hover { border-bottom-color: rgba(255,255,255,0.5); }
     .tabs button[aria-selected="true"] { border-bottom-color: var(--fg); }
-
     @media (max-width: 900px) {
-      .topbar { flex-direction: column; padding: 1.5rem; gap: 1.25rem; }
-      .tabs { order: -1; margin-left: 0; justify-content: flex-start; }
-      .tabs button { font-size: 1.15rem; }
-      .bio { font-size: 0.92rem; }
+      .top { flex-direction: column; align-items: flex-start; padding: 1.25rem 1.5rem; gap: 0.6rem; }
+      .top.scrolled { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+      .tabs { margin-left: 0; justify-content: flex-start; gap: 0.3rem 1.1rem; }
+      .tabs button { font-size: 1.1rem; }
     }
+
+    /* İçerik alanı: sekmeler aynı yerde açılır */
+    main { flex: 1; width: 100%; padding: 1rem 3rem 5rem; }
+    .panel { max-width: 1180px; }
+    .panel[hidden] { display: none; }
+    .panel { animation: appear 0.35s ease; }
+    @keyframes appear { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    @media (max-width: 900px) { main { padding: 0.5rem 1.5rem 5rem; } }
+
+    .bio {
+      max-width: 46rem;
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.85;
+      color: rgba(255,255,255,0.94);
+      text-shadow: 0 1px 10px rgba(0,0,0,0.6);
+    }
+
+    .panel h2 { margin: 0 0 1rem; font-size: 1.6rem; font-weight: 600; line-height: 1.25; }
+    .panel h3 { margin: 2.25rem 0 0.75rem; font-size: 1.1rem; font-weight: 600; }
+    .panel h3:first-of-type { margin-top: 0; }
+    .panel p { margin: 0 0 1rem; color: var(--text); }
+    .empty { color: var(--muted) !important; }
+
+    /* Hakkında: sağlı sollu resim + metin */
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: start; }
+    .row + .row { margin-top: 4rem; }
+    .row figure { margin: 0; }
+    .row img { display: block; width: 100%; height: auto; box-shadow: 0 8px 30px rgba(0,0,0,0.35); }
+    @media (max-width: 760px) {
+      .row { grid-template-columns: 1fr; gap: 1.5rem; }
+      .row.flip figure { order: -1; }
+    }
+
+    ul.list { list-style: none; margin: 0; padding: 0; color: var(--text); }
+    ul.list li { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1rem; padding: 0.35rem 0; }
+    ul.list .y { color: var(--muted); font-variant-numeric: tabular-nums; }
+    @media (max-width: 520px) { ul.list li { grid-template-columns: 1fr; gap: 0; padding: 0.5rem 0; } }
+
+    /* Haberler */
+    .news { list-style: none; margin: 0; padding: 0; max-width: 52rem; }
+    .news li { padding: 1.4rem 0; border-top: 1px solid var(--line); }
+    .news li:first-child { border-top: 0; padding-top: 0.25rem; }
+    .news .meta { font-size: 0.85rem; color: var(--muted); letter-spacing: 0.02em; }
+    .news h3 { margin: 0.2rem 0 0.4rem !important; font-size: 1.15rem; }
+    .news h3 a { text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.35); }
+    .news h3 a:hover { border-bottom-color: var(--fg); }
+    .news p { margin: 0 !important; }
+    .note { margin-top: 2rem !important; font-size: 0.9rem; color: var(--muted) !important; }
+
+    .contact { list-style: none; margin: 0; padding: 0; font-size: 1.1rem; }
+    .contact li { padding: 0.4rem 0; }
+    .contact .k { display: inline-block; width: 7rem; color: var(--muted); }
+    .contact a { text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.4); }
+    .contact a:hover { border-bottom-color: var(--fg); }
 
     /* Sağ altta Instagram'a giden profil fotoğrafı */
     .insta {
@@ -115,76 +189,21 @@
     .insta:hover, .insta:focus-visible { transform: scale(1.08); }
     .insta img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-    /* Sekme içerikleri */
-    .panel {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 4.5rem 3rem 5rem;
-      scroll-margin-top: 0;
-    }
-    .panel[hidden] { display: none; }
-    .panel h2 {
-      margin: 0 0 1rem;
-      font-size: 1.6rem;
-      font-weight: 600;
-      line-height: 1.25;
-    }
-    .panel h3 { margin: 2.25rem 0 0.75rem; font-size: 1.1rem; font-weight: 600; }
-    .panel h3:first-child { margin-top: 0; }
-    .panel p { margin: 0 0 1rem; color: #dcdcdc; }
-    .empty { color: var(--muted) !important; }
-
-    /* Hakkında: sağlı sollu resim + metin */
-    .row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 2.5rem;
-      align-items: start;
-    }
-    .row + .row { margin-top: 4.5rem; }
-    .row figure { margin: 0; }
-    .row img { display: block; width: 100%; height: auto; }
-    @media (max-width: 760px) {
-      .panel { padding: 3rem 1.5rem 4rem; }
-      .row { grid-template-columns: 1fr; gap: 1.5rem; }
-      .row.flip figure { order: -1; }
-    }
-
-    ul.list { list-style: none; margin: 0; padding: 0; color: #dcdcdc; }
-    ul.list li {
-      display: grid;
-      grid-template-columns: 8.5rem 1fr;
-      gap: 1rem;
-      padding: 0.35rem 0;
-    }
-    ul.list .y { color: var(--muted); font-variant-numeric: tabular-nums; }
-    @media (max-width: 520px) {
-      ul.list li { grid-template-columns: 1fr; gap: 0; padding: 0.5rem 0; }
-    }
-
-    .contact { list-style: none; margin: 0; padding: 0; font-size: 1.1rem; }
-    .contact li { padding: 0.4rem 0; }
-    .contact .k { display: inline-block; width: 7rem; color: var(--muted); }
-    .contact a { text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.4); }
-    .contact a:hover { border-bottom-color: var(--fg); }
-
-    footer { border-top: 1px solid var(--line); padding: 2rem 0 3rem; color: var(--muted); font-size: 0.85rem; text-align: center; }
+    footer { padding: 1.5rem 0 2rem; color: var(--muted); font-size: 0.85rem; text-align: center; }
   </style>
 </head>
 <body>
-  <header class="cover">
-    <div class="topbar">
-      <div class="intro">
-        <h1 class="brand">Teoman Arda Canbaz</h1>
-        <p class="bio">Teoman Arda Canbaz (d. 2007, Mersin), Nevit Kodallı Güzel Sanatlar Lisesi'nin ardından Anadolu Üniversitesi Güzel Sanatlar Fakültesi Heykel Bölümü'nde lisans eğitimini ve sanatsal çalışmalarını Eskişehir'de sürdürmektedir. Pratiğinde sert malzemelerle oyma, yontma ve yüzeye malzeme birleştirme tekniklerine odaklanır. İlk kişisel sergisini desen ve lavi çalışmaları üzerine açan, ayrıca UNESCO Âşık Veysel Yılı Sergisi ve Ahmet Yeşil Sanat Galerisi seçkileri başta olmak üzere çeşitli karma sergilerde yer alan Canbaz; kütle, doku ve maddesel direnç üzerine üretmeye devam etmektedir.</p>
-      </div>
-      <nav class="tabs" role="tablist" aria-label="Bölümler">
-        <button type="button" role="tab" aria-controls="isler" aria-selected="false">İşler</button>
-        <button type="button" role="tab" aria-controls="hakkinda" aria-selected="false">Hakkında</button>
-        <button type="button" role="tab" aria-controls="sergiler" aria-selected="false">Sergiler</button>
-        <button type="button" role="tab" aria-controls="iletisim" aria-selected="false">İletişim</button>
-      </nav>
-    </div>
+  <div class="bg" aria-hidden="true"><div class="a"></div><div class="b"></div></div>
+
+  <header class="top">
+    <h1 style="margin:0"><button class="brand" type="button" data-panel="anasayfa">Teoman Arda Canbaz</button></h1>
+    <nav class="tabs" role="tablist" aria-label="Bölümler">
+      <button type="button" role="tab" data-panel="isler" aria-selected="false">İşler</button>
+      <button type="button" role="tab" data-panel="hakkinda" aria-selected="false">Hakkında</button>
+      <button type="button" role="tab" data-panel="sergiler" aria-selected="false">Sergiler</button>
+      <button type="button" role="tab" data-panel="haberler" aria-selected="false">Haberler</button>
+      <button type="button" role="tab" data-panel="iletisim" aria-selected="false">İletişim</button>
+    </nav>
   </header>
 
   <a class="insta" href="https://www.instagram.com/teoartgallery0/" target="_blank" rel="noopener" aria-label="Instagram: teoartgallery0">
@@ -192,6 +211,10 @@
   </a>
 
   <main>
+    <section class="panel" id="anasayfa">
+      <p class="bio">Teoman Arda Canbaz (d. 2007, Mersin), Nevit Kodallı Güzel Sanatlar Lisesi'nin ardından Anadolu Üniversitesi Güzel Sanatlar Fakültesi Heykel Bölümü'nde lisans eğitimini ve sanatsal çalışmalarını Eskişehir'de sürdürmektedir. Pratiğinde sert malzemelerle oyma, yontma ve yüzeye malzeme birleştirme tekniklerine odaklanır. İlk kişisel sergisini desen ve lavi çalışmaları üzerine açan, ayrıca UNESCO Âşık Veysel Yılı Sergisi ve Ahmet Yeşil Sanat Galerisi seçkileri başta olmak üzere çeşitli karma sergilerde yer alan Canbaz; kütle, doku ve maddesel direnç üzerine üretmeye devam etmektedir.</p>
+    </section>
+
     <section class="panel" id="isler" role="tabpanel" hidden>
       <h2>İşler</h2>
       <p class="empty">Çalışmalar yakında burada olacak.</p>
@@ -237,16 +260,37 @@
 
       <h3>Seçilmiş Karma Sergiler</h3>
       <ul class="list">
-        <li><span class="y"></span><span>Dilden Dile Karma Resim Sergisi, Maia Art Gallery, Mersin</span></li>
-        <li><span class="y"></span><span>Mini Paint 4 Karma Sergisi, Ahmet Yeşil Sanat Galerisi, Mersin</span></li>
-        <li><span class="y"></span><span>Mini Paint 3 Karma Sergisi, Ahmet Yeşil Sanat Galerisi, Mersin</span></li>
+        <li><span class="y">2025</span><span>Mini Paint 4 Ulusal Karma Resim Sergisi, Yenişehir Belediyesi Ahmet Yeşil Sanat Galerisi, Mersin</span></li>
+        <li><span class="y">2024</span><span>Minipaint-3 Ulusal Karma Resim Sergisi, Yenişehir Belediyesi Ahmet Yeşil Sanat Galerisi, Mersin</span></li>
         <li><span class="y">2023</span><span>UNESCO Âşık Veysel Yılı Sergisi</span></li>
+        <li><span class="y"></span><span>Dilden Dile Karma Resim Sergisi, Maia Art Gallery, Mersin</span></li>
         <li><span class="y"></span><span>Nevit Kodallı Güzel Sanatlar Lisesi Dönem Sonu Sergileri, Mersin</span></li>
       </ul>
 
       <h3>Yarışmalar ve Seçkiler</h3>
       <ul class="list">
-        <li><span class="y"></span><span>Marmara Üniversitesi II. Ulusal Resim Yarışması (Katılım)</span></li>
+        <li><span class="y">2024</span><span>Marmara Üniversitesi II. Ulusal Resim Yarışması (Katılım)</span></li>
+      </ul>
+    </section>
+
+    <section class="panel" id="haberler" role="tabpanel" hidden>
+      <h2>Haberler</h2>
+      <ul class="news">
+        <li>
+          <div class="meta">15 Aralık 2025 · Gazete Odak</div>
+          <h3><a href="https://gazeteodak.com/mini-paint-4-resim-sergisi-yenisehirde-acildi/" target="_blank" rel="noopener">Mini Paint-4 Resim Sergisi, Yenişehir'de açıldı</a></h3>
+          <p>Mini Paint 4 Ulusal Karma Resim Sergisi, Yenişehir Belediyesi Ahmet Yeşil Sanat Galerisi'nde açıldı. Açılışa Yenişehir Belediye Başkanı Abdullah Özyiğit katıldı. Sergi 9 Ocak 2026'ya kadar ziyaret edilebildi.</p>
+        </li>
+        <li>
+          <div class="meta">Aralık 2024 · Mersin Kent Haber</div>
+          <h3><a href="https://www.mersinkent.com/haber/yenisehir-belediyesi-minipaint-3-sergisini-acti-18959.html" target="_blank" rel="noopener">Yenişehir Belediyesi Minipaint-3 Sergisini Açtı</a></h3>
+          <p>Yılın son sergisi olarak açılan Minipaint-3 Ulusal Karma Resim Sergisi'nde farklı illerden 95 sanatçının 380 eseri yer aldı. Sergi 6 Ocak 2025'e kadar Ahmet Yeşil Sanat Galerisi'nde açık kaldı.</p>
+        </li>
+        <li>
+          <div class="meta">Mayıs 2024 · Marmara Üniversitesi Atatürk Eğitim Fakültesi</div>
+          <h3><a href="https://rso-aef.marmara.edu.tr/notice/ii-ulusal-resim-yarismasi-sonucu-aciklandi" target="_blank" rel="noopener">II. Ulusal Resim Yarışması Sonucu Açıklandı</a></h3>
+          <p>Marmara Üniversitesi Resim Öğretmenliği Anabilim Dalı'nın güzel sanatlar lisesi öğrencilerine yönelik düzenlediği yarışmanın ödül töreni ve sergisi 16 Mayıs 2024'te yapıldı. Sergi 16–30 Mayıs 2024 tarihleri arasında açık kaldı.</p>
+        </li>
       </ul>
     </section>
 
@@ -262,20 +306,29 @@
   <footer>© Teoman Arda Canbaz</footer>
 
   <script>
-    // Sekmeler: tıklanan bölümü gösterir, oraya kayar; adres çubuğuna # eklemez
     (function () {
+      var buttons = document.querySelectorAll('[data-panel]');
       var tabs = document.querySelectorAll('.tabs button');
       var panels = document.querySelectorAll('.panel');
-      function show(id, scroll) {
-        tabs.forEach(function (t) { t.setAttribute('aria-selected', String(t.getAttribute('aria-controls') === id)); });
+      var top = document.querySelector('.top');
+
+      // Sekme içeriği olduğu yerde açılır; sayfa kaydırılmaz, adres çubuğuna # eklenmez
+      function show(id) {
+        tabs.forEach(function (t) { t.setAttribute('aria-selected', String(t.dataset.panel === id)); });
         panels.forEach(function (p) { p.hidden = p.id !== id; });
-        if (scroll) document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        document.body.classList.toggle('reading', id !== 'anasayfa');
+        if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' });
       }
-      tabs.forEach(function (t) {
-        t.addEventListener('click', function () { show(t.getAttribute('aria-controls'), true); });
+      buttons.forEach(function (b) {
+        b.addEventListener('click', function () { show(b.dataset.panel); });
       });
-      show('hakkinda', false);
+
+      function onScroll() { top.classList.toggle('scrolled', window.scrollY > 10); }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
       if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-    })();  </script>
+    })();
+  </script>
 </body>
 </html>
