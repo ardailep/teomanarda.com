@@ -534,12 +534,18 @@
             });
           }
 
-          // Bölümler (Heykeller, Resimler, Fotoğraflar...): yalnızca içinde eser olanlar gösterilir
-          var preferred = ['Heykeller', 'Resimler', 'Fotoğraflar'];
+          // Bölümler (Heykel, Resim, Fotoğraf...): yalnızca içinde eser olanlar gösterilir.
+          // Eski kayıtlardaki çoğul adlar (Heykeller vb.) tekil adla gösterilir.
+          var preferred = ['Heykel', 'Resim', 'Fotoğraf'];
+          var oldNames = { 'Heykeller': 'Heykel', 'Resimler': 'Resim', 'Fotoğraflar': 'Fotoğraf' };
+          works.forEach(function (w) {
+            var c = (w.category || '').trim();
+            w.category = oldNames[c] || c;
+          });
           var counts = {};
           var uncategorized = 0;
           works.forEach(function (w) {
-            var c = (w.category || '').trim();
+            var c = w.category;
             if (c) counts[c] = (counts[c] || 0) + 1; else uncategorized++;
           });
           var cats = Object.keys(counts).sort(function (a, b) {
