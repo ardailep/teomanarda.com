@@ -575,26 +575,37 @@
             worksTab.setAttribute('aria-haspopup', 'menu');
             worksTab.setAttribute('aria-expanded', 'false');
 
+            var items = [];
+            function applyFilter(k) {
+              items.forEach(function (x, j) { x.setAttribute('aria-checked', String(j === k)); });
+              renderGrid(works.filter(filters[k].test));
+              catTitle.textContent = k === 0 ? '' : ' · ' + filters[k].label;
+            }
             filters.forEach(function (f, k) {
               var b = document.createElement('button');
               b.type = 'button';
               b.setAttribute('role', 'menuitemradio');
-              b.setAttribute('aria-checked', String(k === 0));
               var l = document.createElement('span'); l.textContent = f.label;
               var n = document.createElement('span'); n.className = 'n'; n.textContent = f.n;
               b.append(l, n);
               b.addEventListener('click', function () {
-                menu.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); });
-                renderGrid(works.filter(f.test));
-                catTitle.textContent = k === 0 ? '' : ' · ' + f.label;
+                applyFilter(k);
                 if (window.showPanel) window.showPanel('isler');
                 closeMenu();
               });
+              items.push(b);
               menu.appendChild(b);
             });
 
-            // İşler'e tıklayınca menü açılır (dokunmatikte tekrar tıklayınca kapanır)
+            // İşler açılınca ilk Heykel bölümü gösterilir (yoksa Tümü)
+            var defaultK = 0;
+            filters.forEach(function (f, k) { if (f.label === 'Heykel') defaultK = k; });
+            applyFilter(defaultK);
+
+            // İşler'e tıklayınca menü açılır (dokunmatikte tekrar tıklayınca kapanır).
+            // Başka bir sekmeden gelindiyse yine Heykel'den başlar.
             worksTab.addEventListener('click', function () {
+              if (window.prevPanel !== 'isler') applyFilter(defaultK);
               if (hoverDevice || menu.hidden) openMenu(); else closeMenu();
             });
             // Fareyle üzerine gelince de açılır
@@ -604,8 +615,9 @@
             }
             document.addEventListener('click', function (e) { if (!group.contains(e.target)) closeMenu(); });
             document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenu(); });
+          } else {
+            renderGrid(works);
           }
-          renderGrid(works);
         })
         .catch(function () { /* bağlantı yoksa "yakında" yazısı kalır */ });
     })();
@@ -619,7 +631,10 @@
       var top = document.querySelector('.top');
 
       // Sekme içeriği olduğu yerde açılır; sayfa kaydırılmaz, adres çubuğuna # eklenmez
+      var currentPanel = 'anasayfa';
       function show(id) {
+        window.prevPanel = currentPanel; // İşler'in bölüm menüsü, nereden gelindiğini bilmek ister
+        currentPanel = id;
         tabs.forEach(function (t) { t.setAttribute('aria-selected', String(t.dataset.panel === id)); });
         panels.forEach(function (p) { p.hidden = p.id !== id; });
         document.body.classList.toggle('reading', id !== 'anasayfa');
