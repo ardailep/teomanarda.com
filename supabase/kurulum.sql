@@ -22,6 +22,8 @@ alter table public.works enable row level security;
 -- yine aşağıdaki kurallar (RLS) belirler: yazma yalnızca sahibine açıktır.
 grant select on public.works to anon, authenticated;
 grant insert, update, delete on public.works to authenticated;
+-- Yönetim paneli (Yonetim.bat) secret key ile çalışır; o da service_role rolünü kullanır
+grant select, insert, update, delete on public.works to service_role;
 
 drop policy if exists "works_herkes_okur"   on public.works;
 drop policy if exists "works_sahip_ekler"   on public.works;
