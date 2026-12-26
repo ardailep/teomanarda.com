@@ -95,7 +95,7 @@
       flex-wrap: wrap;
       justify-content: flex-end;
     }
-    .tabs button {
+    .tabs [role="tab"] {
       padding: 0 0 4px;
       background: none;
       border: 0;
@@ -108,13 +108,38 @@
       text-shadow: inherit;
       white-space: nowrap;
     }
-    .tabs button:hover { border-bottom-color: rgba(255,255,255,0.5); }
-    .tabs button[aria-selected="true"] { border-bottom-color: var(--fg); }
+    .tabs [role="tab"]:hover { border-bottom-color: rgba(255,255,255,0.5); }
+    .tabs [role="tab"][aria-selected="true"] { border-bottom-color: var(--fg); }
+
+    /* İşler'in altında açılan bölüm menüsü */
+    .tab-group { position: relative; display: inline-flex; }
+    .submenu {
+      position: absolute; top: calc(100% + 0.7rem); left: -0.75rem; z-index: 6;
+      min-width: 13rem; padding: 0.4rem;
+      display: flex; flex-direction: column; gap: 2px;
+      background: rgba(18,18,18,0.92); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.12); border-radius: 8px;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.5); text-shadow: none;
+      animation: menuIn 0.16s ease;
+    }
+    .submenu[hidden] { display: none; }
+    .submenu::before { content: ""; position: absolute; left: 0; right: 0; top: -0.8rem; height: 0.8rem; } /* üzerinden geçerken kapanmasın */
+    @keyframes menuIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+    .submenu button {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 1.5rem;
+      padding: 0.55rem 0.8rem; border: 0; border-radius: 6px; background: none;
+      color: var(--fg); font: inherit; font-size: 1rem; text-align: left; cursor: pointer; white-space: nowrap;
+    }
+    .submenu button:hover, .submenu button:focus-visible { background: rgba(255,255,255,0.1); outline: none; }
+    .submenu button[aria-checked="true"] { background: rgba(255,255,255,0.16); font-weight: 600; }
+    .submenu .n { font-size: 0.85em; opacity: 0.55; font-weight: 400; }
+    .cat-title { color: var(--muted); font-weight: 400; }
+
     @media (max-width: 900px) {
       .top { flex-direction: column; align-items: flex-start; padding: 1.25rem 1.5rem; gap: 0.6rem; }
       .top.scrolled { padding-top: 0.75rem; padding-bottom: 0.75rem; }
       .tabs { margin-left: 0; justify-content: flex-start; gap: 0.3rem 1.1rem; }
-      .tabs button { font-size: 1.1rem; }
+      .tabs [role="tab"] { font-size: 1.1rem; }
     }
 
     /* İçerik alanı: sekmeler aynı yerde açılır */
@@ -157,17 +182,6 @@
 
 
     /* İşler */
-    .cats { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1.75rem; }
-    .cats[hidden] { display: none; }
-    .cats button {
-      padding: 0.4rem 0.95rem; border-radius: 999px; cursor: pointer;
-      border: 1px solid rgba(255,255,255,0.35); background: rgba(0,0,0,0.25);
-      color: var(--fg); font: inherit; font-size: 0.95rem;
-      transition: background 0.15s, color 0.15s, border-color 0.15s;
-    }
-    .cats button:hover { border-color: var(--fg); }
-    .cats button[aria-pressed="true"] { background: var(--fg); color: #111; border-color: var(--fg); }
-    .cats .n { font-size: 0.8em; opacity: 0.6; }
     .works { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 2rem 1.75rem; }
     .works:empty { display: none; }
     .work { margin: 0; padding: 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: zoom-in; }
@@ -265,7 +279,10 @@
   <header class="top">
     <h1 style="margin:0"><button class="brand" type="button" data-panel="anasayfa">Teoman Arda Canbaz</button></h1>
     <nav class="tabs" role="tablist" aria-label="Bölümler">
-      <button type="button" role="tab" data-panel="isler" aria-selected="false">İşler</button>
+      <span class="tab-group" id="worksGroup">
+        <button type="button" role="tab" data-panel="isler" aria-selected="false">İşler</button>
+        <div class="submenu" id="worksMenu" role="menu" aria-label="Bölümler" hidden></div>
+      </span>
       <button type="button" role="tab" data-panel="hakkinda" aria-selected="false">Hakkında</button>
       <button type="button" role="tab" data-panel="sergiler" aria-selected="false">Sergiler</button>
       <button type="button" role="tab" data-panel="iletisim" aria-selected="false">İletişim</button>
@@ -282,8 +299,7 @@
     </section>
 
     <section class="panel" id="isler" role="tabpanel" hidden>
-      <h2>İşler</h2>
-      <div class="cats" id="cats" role="group" aria-label="Bölümler" hidden></div>
+      <h2>İşler<span class="cat-title" id="catTitle"></span></h2>
       <div class="works" id="works"></div>
       <p class="empty" id="worksEmpty">Çalışmalar yakında burada olacak.</p>
     </section>
@@ -498,6 +514,7 @@
         .then(function (works) {
           if (!works.length) return;
           document.getElementById('worksEmpty').hidden = true;
+          works.forEach(function (w) { if (!(w.title || '').trim()) w.title = 'İsimsiz'; });
 
           // Izgarayı verilen eserlerle kur; oklarla geçiş de yalnızca bu eserler arasında olur
           function renderGrid(items) {
@@ -531,7 +548,11 @@
             return a.localeCompare(b, 'tr');
           });
 
-          var bar = document.getElementById('cats');
+          // Üst menüde İşler'in altında açılan bölüm listesi
+          var menu = document.getElementById('worksMenu');
+          var group = document.getElementById('worksGroup');
+          var worksTab = group.querySelector('[data-panel="isler"]');
+          var catTitle = document.getElementById('catTitle');
           if (cats.length) {
             var filters = [{ label: 'Tümü', n: works.length, test: function () { return true; } }];
             cats.forEach(function (c) {
@@ -540,20 +561,43 @@
             if (uncategorized) {
               filters.push({ label: 'Diğer', n: uncategorized, test: function (w) { return !(w.category || '').trim(); } });
             }
+
+            var hoverDevice = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+            var closeTimer;
+            function openMenu() { clearTimeout(closeTimer); menu.hidden = false; worksTab.setAttribute('aria-expanded', 'true'); }
+            function closeMenu() { menu.hidden = true; worksTab.setAttribute('aria-expanded', 'false'); }
+            worksTab.setAttribute('aria-haspopup', 'menu');
+            worksTab.setAttribute('aria-expanded', 'false');
+
             filters.forEach(function (f, k) {
               var b = document.createElement('button');
               b.type = 'button';
-              b.setAttribute('aria-pressed', String(k === 0));
-              b.textContent = f.label + ' ';
+              b.setAttribute('role', 'menuitemradio');
+              b.setAttribute('aria-checked', String(k === 0));
+              var l = document.createElement('span'); l.textContent = f.label;
               var n = document.createElement('span'); n.className = 'n'; n.textContent = f.n;
-              b.appendChild(n);
+              b.append(l, n);
               b.addEventListener('click', function () {
-                bar.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+                menu.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); });
                 renderGrid(works.filter(f.test));
+                catTitle.textContent = k === 0 ? '' : ' · ' + f.label;
+                if (window.showPanel) window.showPanel('isler');
+                closeMenu();
               });
-              bar.appendChild(b);
+              menu.appendChild(b);
             });
-            bar.hidden = false;
+
+            // İşler'e tıklayınca menü açılır (dokunmatikte tekrar tıklayınca kapanır)
+            worksTab.addEventListener('click', function () {
+              if (hoverDevice || menu.hidden) openMenu(); else closeMenu();
+            });
+            // Fareyle üzerine gelince de açılır
+            if (hoverDevice) {
+              group.addEventListener('mouseenter', openMenu);
+              group.addEventListener('mouseleave', function () { closeTimer = setTimeout(closeMenu, 250); });
+            }
+            document.addEventListener('click', function (e) { if (!group.contains(e.target)) closeMenu(); });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenu(); });
           }
           renderGrid(works);
         })
@@ -564,7 +608,7 @@
   <script>
     (function () {
       var buttons = document.querySelectorAll('[data-panel]');
-      var tabs = document.querySelectorAll('.tabs button');
+      var tabs = document.querySelectorAll('.tabs [role="tab"]');
       var panels = document.querySelectorAll('.panel');
       var top = document.querySelector('.top');
 
@@ -578,6 +622,7 @@
       buttons.forEach(function (b) {
         b.addEventListener('click', function () { show(b.dataset.panel); });
       });
+      window.showPanel = show; // İşler'in bölüm menüsü kullanır
       // Ana sayfadaki "Son işler" gibi sonradan eklenen bağlantılar
       document.addEventListener('click', function (e) {
         var g = e.target.closest && e.target.closest('[data-goto]');
