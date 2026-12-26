@@ -16,6 +16,9 @@ create table if not exists public.works (
   created_at  timestamptz not null default now()
 );
 
+-- Bölüm (Heykeller, Resimler, Fotoğraflar...)
+alter table public.works add column if not exists category text;
+
 alter table public.works enable row level security;
 
 -- Tabloyu siteye aç (yeni projelerde otomatik açılmıyor). Kimin ne yapabileceğini

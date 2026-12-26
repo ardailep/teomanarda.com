@@ -157,6 +157,17 @@
 
 
     /* İşler */
+    .cats { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1.75rem; }
+    .cats[hidden] { display: none; }
+    .cats button {
+      padding: 0.4rem 0.95rem; border-radius: 999px; cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.35); background: rgba(0,0,0,0.25);
+      color: var(--fg); font: inherit; font-size: 0.95rem;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .cats button:hover { border-color: var(--fg); }
+    .cats button[aria-pressed="true"] { background: var(--fg); color: #111; border-color: var(--fg); }
+    .cats .n { font-size: 0.8em; opacity: 0.6; }
     .works { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 2rem 1.75rem; }
     .works:empty { display: none; }
     .work { margin: 0; padding: 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: zoom-in; }
@@ -211,7 +222,8 @@
     }
 
     /* Haberler */
-    .news { list-style: none; margin: 0; padding: 0; max-width: 52rem; }
+    .news-head { margin-top: 3.5rem !important; padding-top: 2rem; border-top: 1px solid var(--line); max-width: 52rem; }
+    .news { list-style: none; margin: 0; padding: 0; max-width: 52rem; font-size: 0.95rem; }
     .news li { padding: 1.4rem 0; border-top: 1px solid var(--line); }
     .news li:first-child { border-top: 0; padding-top: 0.25rem; }
     .news .meta { font-size: 0.85rem; color: var(--muted); letter-spacing: 0.02em; }
@@ -256,7 +268,6 @@
       <button type="button" role="tab" data-panel="isler" aria-selected="false">İşler</button>
       <button type="button" role="tab" data-panel="hakkinda" aria-selected="false">Hakkında</button>
       <button type="button" role="tab" data-panel="sergiler" aria-selected="false">Sergiler</button>
-      <button type="button" role="tab" data-panel="haberler" aria-selected="false">Haberler</button>
       <button type="button" role="tab" data-panel="iletisim" aria-selected="false">İletişim</button>
     </nav>
   </header>
@@ -272,6 +283,7 @@
 
     <section class="panel" id="isler" role="tabpanel" hidden>
       <h2>İşler</h2>
+      <div class="cats" id="cats" role="group" aria-label="Bölümler" hidden></div>
       <div class="works" id="works"></div>
       <p class="empty" id="worksEmpty">Çalışmalar yakında burada olacak.</p>
     </section>
@@ -328,10 +340,8 @@
       <ul class="list">
         <li><span class="y">2024</span><span>Marmara Üniversitesi II. Ulusal Resim Yarışması (Katılım)</span></li>
       </ul>
-    </section>
 
-    <section class="panel" id="haberler" role="tabpanel" hidden>
-      <h2>Haberler</h2>
+      <h3 class="news-head">Haberler</h3>
       <ul class="news">
         <li>
           <div class="meta">15 Aralık 2025 · Gazete Odak</div>
@@ -487,20 +497,65 @@
         .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
         .then(function (works) {
           if (!works.length) return;
-          list = works;
           document.getElementById('worksEmpty').hidden = true;
-          works.forEach(function (w, i) {
-            var b = document.createElement('button');
-            b.type = 'button';
-            b.className = 'work';
-            var im = document.createElement('img');
-            im.src = img(w.image_path); im.alt = w.title; im.loading = 'lazy';
-            var t = document.createElement('span'); t.className = 'wt'; t.textContent = w.title;
-            var s = document.createElement('span'); s.className = 'ws'; s.textContent = meta(w);
-            b.append(im, t, s);
-            b.addEventListener('click', function () { open(i); });
-            grid.appendChild(b);
+
+          // Izgarayı verilen eserlerle kur; oklarla geçiş de yalnızca bu eserler arasında olur
+          function renderGrid(items) {
+            list = items;
+            grid.textContent = '';
+            items.forEach(function (w, i) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'work';
+              var im = document.createElement('img');
+              im.src = img(w.image_path); im.alt = w.title; im.loading = 'lazy';
+              var t = document.createElement('span'); t.className = 'wt'; t.textContent = w.title;
+              var s = document.createElement('span'); s.className = 'ws'; s.textContent = meta(w);
+              b.append(im, t, s);
+              b.addEventListener('click', function () { open(i); });
+              grid.appendChild(b);
+            });
+          }
+
+          // Bölümler (Heykeller, Resimler, Fotoğraflar...): yalnızca içinde eser olanlar gösterilir
+          var preferred = ['Heykeller', 'Resimler', 'Fotoğraflar'];
+          var counts = {};
+          var uncategorized = 0;
+          works.forEach(function (w) {
+            var c = (w.category || '').trim();
+            if (c) counts[c] = (counts[c] || 0) + 1; else uncategorized++;
           });
+          var cats = Object.keys(counts).sort(function (a, b) {
+            var ia = preferred.indexOf(a), ib = preferred.indexOf(b);
+            if (ia !== -1 || ib !== -1) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+            return a.localeCompare(b, 'tr');
+          });
+
+          var bar = document.getElementById('cats');
+          if (cats.length) {
+            var filters = [{ label: 'Tümü', n: works.length, test: function () { return true; } }];
+            cats.forEach(function (c) {
+              filters.push({ label: c, n: counts[c], test: function (w) { return (w.category || '').trim() === c; } });
+            });
+            if (uncategorized) {
+              filters.push({ label: 'Diğer', n: uncategorized, test: function (w) { return !(w.category || '').trim(); } });
+            }
+            filters.forEach(function (f, k) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.setAttribute('aria-pressed', String(k === 0));
+              b.textContent = f.label + ' ';
+              var n = document.createElement('span'); n.className = 'n'; n.textContent = f.n;
+              b.appendChild(n);
+              b.addEventListener('click', function () {
+                bar.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+                renderGrid(works.filter(f.test));
+              });
+              bar.appendChild(b);
+            });
+            bar.hidden = false;
+          }
+          renderGrid(works);
         })
         .catch(function () { /* bağlantı yoksa "yakında" yazısı kalır */ });
     })();
