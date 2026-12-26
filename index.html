@@ -535,9 +535,9 @@
           }
 
           // Bölümler (Heykel, Resim, Fotoğraf...): yalnızca içinde eser olanlar gösterilir.
-          // Eski kayıtlardaki çoğul adlar (Heykeller vb.) tekil adla gösterilir.
+          // Eski bölüm adları yenisiyle gösterilir (Heykeller → Heykel, Lavi → Mürekkep...).
           var preferred = ['Heykel', 'Resim', 'Fotoğraf'];
-          var oldNames = { 'Heykeller': 'Heykel', 'Resimler': 'Resim', 'Fotoğraflar': 'Fotoğraf' };
+          var oldNames = { 'Heykeller': 'Heykel', 'Resimler': 'Resim', 'Fotoğraflar': 'Fotoğraf', 'Lavi': 'Mürekkep' };
           works.forEach(function (w) {
             var c = (w.category || '').trim();
             w.category = oldNames[c] || c;
